@@ -20,7 +20,7 @@ export async function POST(request) {
       return NextResponse.json({ error: '登入憑證無效或已過期' }, { status: 401 });
     }
 
-    // 3. 驗證通過，轉發給 Google Apps Script 寄信（對齊你的 Vercel 環境變數名稱）
+    // 3. 驗證通過，帶上 GAS 規定的 action 與 mailSecret 轉發寄信
     const body = await request.json();
     const gasUrl = process.env.GAS_MAIL_WEBHOOK_URL;
     const secretToken = process.env.GAS_MAIL_SECRET;
@@ -35,7 +35,11 @@ export async function POST(request) {
     const res = await fetch(gasUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...body, token: secretToken }),
+      body: JSON.stringify({
+        action: 'sendMailFromNext',
+        mailSecret: secretToken,
+        ...body,
+      }),
     });
 
     const rawText = await res.text();
