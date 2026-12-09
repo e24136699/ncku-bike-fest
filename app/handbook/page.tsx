@@ -170,7 +170,7 @@ export default function HandbookPage() {
           <h2>想親自走進系館與學長姐面對面聊嗎？</h2>
           <p>立即預約成大單車節「深入科系」實作體驗與教授升學講座。</p>
         </div>
-        <Link href="/" className="btn-cta-accent">
+        <Link href="/register" className="btn-cta-accent">
           前往活動總覽與報名 &rarr;
         </Link>
       </div>

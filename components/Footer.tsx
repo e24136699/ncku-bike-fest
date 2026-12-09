@@ -36,7 +36,7 @@ export default function Footer() {
         <div>
           <h4 style={{ fontSize: '0.95rem', fontWeight: 700, marginBottom: 12 }}>快速導覽</h4>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: '0.88rem' }}>
-            <Link href="/" style={{ color: '#F5F2EB', opacity: 0.85, textDecoration: 'none' }}>• 線上報名系統</Link>
+            <Link href="/register" style={{ color: '#F5F2EB', opacity: 0.85, textDecoration: 'none' }}>• 線上報名系統</Link>
             <Link href="/about" style={{ color: '#F5F2EB', opacity: 0.85, textDecoration: 'none' }}>• 活動簡介與交通資訊</Link>
             <Link href="/faq" style={{ color: '#F5F2EB', opacity: 0.85, textDecoration: 'none' }}>• 常見問題 FAQ</Link>
             <Link href="/handbook" style={{ color: '#F5F2EB', opacity: 0.85, textDecoration: 'none' }}>• 科系手冊總覽</Link>
@@ -46,9 +46,9 @@ export default function Footer() {
         <div>
           <h4 style={{ fontSize: '0.95rem', fontWeight: 700, marginBottom: 12 }}>活動資訊與官方社群</h4>
           <div style={{ fontSize: '0.88rem', opacity: 0.9, lineHeight: 1.9, display: 'flex', flexDirection: 'column', gap: 4 }}>
-            <span>📍 活動地點：國立成功大學光復校區</span>
+            <span>活動地點：國立成功大學光復校區</span>
             <span>
-              📧 聯絡信箱：
+              聯絡信箱：
               <a
                 href="mailto:112h018@gs.ncku.edu.tw"
                 style={{ color: '#F5F2EB', textDecoration: 'underline', textUnderlineOffset: 3 }}
@@ -57,7 +57,7 @@ export default function Footer() {
               </a>
             </span>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 4 }}>
-              <span>🔗 官方社群：</span>
+              <span>官方社群：</span>
               <a
                 href="https://www.instagram.com/nckubike_official/"
                 target="_blank"

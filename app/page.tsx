@@ -256,7 +256,7 @@ export default function AboutPage() {
           <h2>準備好探索成大了嗎？</h2>
           <p>立即預約你的專屬單車節行程。</p>
         </div>
-        <Link href="/" className="btn-cta-accent">
+        <Link href="/register" className="btn-cta-accent">
           前往活動總覽與報名 &rarr;
         </Link>
       </div>
