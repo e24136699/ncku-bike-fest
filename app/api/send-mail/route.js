@@ -20,13 +20,16 @@ export async function POST(request) {
       return NextResponse.json({ error: '登入憑證無效或已過期' }, { status: 401 });
     }
 
-    // 3. 驗證通過，才轉發給 Google Apps Script 寄信
+    // 3. 驗證通過，轉發給 Google Apps Script 寄信（對齊你的 Vercel 環境變數名稱）
     const body = await request.json();
     const gasUrl = process.env.GAS_MAIL_WEBHOOK_URL;
     const secretToken = process.env.GAS_MAIL_SECRET;
 
     if (!gasUrl || !secretToken) {
-      return NextResponse.json({ error: '伺服器寄信環境變數未設定' }, { status: 500 });
+      return NextResponse.json(
+        { error: '伺服器缺少 GAS_MAIL_WEBHOOK_URL 或 GAS_MAIL_SECRET 環境變數' },
+        { status: 500 }
+      );
     }
 
     const res = await fetch(gasUrl, {
@@ -35,9 +38,20 @@ export async function POST(request) {
       body: JSON.stringify({ ...body, token: secretToken }),
     });
 
-    const data = await res.json();
-    return NextResponse.json(data);
+    const rawText = await res.text();
+    try {
+      const data = JSON.parse(rawText);
+      return NextResponse.json(data);
+    } catch {
+      return NextResponse.json(
+        { error: 'GAS 回傳非 JSON 格式', detail: rawText.slice(0, 300) },
+        { status: 502 }
+      );
+    }
   } catch (err) {
-    return NextResponse.json({ error: '寄信轉發失敗' }, { status: 500 });
+    return NextResponse.json(
+      { error: '寄信轉發失敗', detail: err?.message || String(err) },
+      { status: 500 }
+    );
   }
 }
