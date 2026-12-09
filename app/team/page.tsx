@@ -11,7 +11,7 @@ const DEPARTMENTS = [
 
 export default function TeamPage() {
   return (
-    <main className="container" style={{ paddingTop: 36 }}>
+    <main className="page-container" style={{ paddingTop: 36 }}>
       <div style={{ marginBottom: 24 }}>
         <div style={{ fontSize: '0.8rem', color: 'var(--terracotta-accent)', fontWeight: 700, letterSpacing: '0.1em' }}>
           ORGANIZING TEAM

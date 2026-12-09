@@ -612,7 +612,7 @@ useEffect(() => {
 
       {/* 幹部管理後台面板 */}
       {showAdminPanel && isAdmin ? (
-        <section className="container">
+        <section className="container" style={{ paddingBottom: 80 }}>
           <div className="admin-panel">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, borderBottom: '1px solid var(--border-light)', paddingBottom: 18 }}>
               <div>
