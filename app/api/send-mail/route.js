@@ -22,8 +22,8 @@ export async function POST(request) {
 
     // 3. 驗證通過，才轉發給 Google Apps Script 寄信
     const body = await request.json();
-    const gasUrl = process.env.GAS_WEBHOOK_URL;
-    const secretToken = process.env.GAS_SECRET_TOKEN;
+    const gasUrl = process.env.GAS_MAIL_WEBHOOK_URL;
+    const secretToken = process.env.GAS_MAIL_SECRET;
 
     if (!gasUrl || !secretToken) {
       return NextResponse.json({ error: '伺服器寄信環境變數未設定' }, { status: 500 });
