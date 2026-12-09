@@ -5,7 +5,7 @@ export default function Footer() {
   return (
     <footer
       style={{
-        marginTop: 64,
+        marginTop: 'auto',
         borderTop: '1px solid var(--border-medium)',
         background: 'var(--navy-primary)',
         color: '#F5F2EB',
@@ -14,7 +14,7 @@ export default function Footer() {
     >
       <div
         style={{
-          maxWidth: 1200,
+          maxWidth: 1140,
           margin: '0 auto',
           display: 'grid',
           gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
@@ -82,7 +82,7 @@ export default function Footer() {
 
       <div
         style={{
-          maxWidth: 1200,
+          maxWidth: 1140,
           margin: '28px auto 0',
           paddingTop: 20,
           borderTop: '1px solid rgba(255,255,255,0.14)',

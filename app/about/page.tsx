@@ -3,9 +3,6 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 
-// =========================================================================
-// 【工作人員編輯區】直接修改下方陣列即可更新照片、時間、地圖與交通資訊
-// =========================================================================
 const INTRO_CONFIG = {
   slogan: '「二十載軌跡，載著青春駛向你的未來座標。」',
   bannerSlides: [
@@ -106,6 +103,7 @@ export default function AboutPage() {
   const [slideIdx, setSlideIdx] = useState(0);
   const [paused, setPaused] = useState(false);
   const [transIdx, setTransIdx] = useState(0);
+  const [showMapModal, setShowMapModal] = useState(false);
 
   const slides = INTRO_CONFIG.bannerSlides;
 
@@ -123,10 +121,6 @@ export default function AboutPage() {
     <main className="page-container">
       {/* 1. 主視覺輪播與活動大綱 */}
       <section className="editorial-section">
-        <p style={{ fontWeight: 700, color: '#C04A3A', marginBottom: 14, fontSize: '1.05rem' }}>
-          {INTRO_CONFIG.slogan}
-        </p>
-
         <div
           className="carousel-wrapper"
           onMouseEnter={() => setPaused(true)}
@@ -174,6 +168,9 @@ export default function AboutPage() {
         </div>
 
         <h2 className="sec-title">活動緣起與二十週年願景</h2>
+        <p style={{ fontFamily: 'var(--font-serif)', fontWeight: 700, color: '#C04A3A', fontSize: '1.12rem', marginBottom: 16 }}>
+          {INTRO_CONFIG.slogan}
+        </p>
         <div className="overview-text">
           {INTRO_CONFIG.overviewParagraphs.map((text, idx) => (
             <p key={idx}>{text}</p>
@@ -209,14 +206,10 @@ export default function AboutPage() {
             src={INTRO_CONFIG.mapSection.mapImageUrl}
             referrerPolicy="no-referrer"
             alt="活動現場地圖"
-            onClick={() => window.open(INTRO_CONFIG.mapSection.mapImageUrl, '_blank')}
+            onClick={() => setShowMapModal(true)}
           />
           <div className="map-actions">
-            <button
-              type="button"
-              className="btn-map"
-              onClick={() => window.open(INTRO_CONFIG.mapSection.mapImageUrl, '_blank')}
-            >
+            <button type="button" className="btn-map" onClick={() => setShowMapModal(true)}>
               放大檢視完整地圖
             </button>
             <a
@@ -267,6 +260,28 @@ export default function AboutPage() {
           前往活動總覽與報名 &rarr;
         </Link>
       </div>
+
+      {/* 地圖放大檢視對話框 */}
+      {showMapModal && (
+        <div className="modal-overlay" onClick={(e) => e.target === e.currentTarget && setShowMapModal(false)}>
+          <div className="modal-box" style={{ maxWidth: 980 }}>
+            <div className="modal-header">
+              <span>現場展區與服務台配置地圖（可滾輪或雙指縮放檢視）</span>
+              <button type="button" className="modal-close" onClick={() => setShowMapModal(false)}>
+                &times;
+              </button>
+            </div>
+            <div style={{ padding: 16, background: '#F6F4EF', textAlign: 'center', overflowX: 'auto' }}>
+              <img
+                src={INTRO_CONFIG.mapSection.mapImageUrl}
+                referrerPolicy="no-referrer"
+                alt="放大檢視活動現場地圖"
+                style={{ width: '100%', height: 'auto', borderRadius: 6, display: 'block' }}
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

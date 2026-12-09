@@ -15,11 +15,12 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="zh-TW">
-      <body>
-        <Navbar />
-        {children}
-        <Footer />
-      </body>
+      // app/layout.tsx 的 <body> 改成：
+        <body style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
+          <Navbar />
+          <div style={{ flex: 1 }}>{children}</div>
+          <Footer />
+        </body>
     </html>
   );
 }

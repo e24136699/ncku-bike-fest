@@ -161,9 +161,9 @@ export default function Navbar() {
         >
           <div
             style={{
-              maxWidth: 1200,
+              maxWidth: 1140,
               margin: '0 auto',
-              padding: '0 24px',
+              padding: '0 20px',
               display: 'flex',
               gap: 8,
               overflowX: 'auto',

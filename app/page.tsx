@@ -600,13 +600,12 @@ useEffect(() => {
     <div>
       
       {isAdmin && (
-        <div style={{ maxWidth: 1200, margin: '16px auto 0', padding: '0 24px', display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
-          <span className="admin-tag">幹部權限已啟用</span>
+        <div style={{ maxWidth: 1140, margin: '18px auto 0', padding: '0 20px', display: 'flex', justifyContent: 'flex-end' }}>
           <button
             className="btn btn-accent btn-sm"
             onClick={() => (showAdminPanel ? setShowAdminPanel(false) : enterAdminPanel())}
           >
-            {showAdminPanel ? '← 返回前台活動總覽' : '⚙ 開啟幹部控制台'}
+            {showAdminPanel ? '← 返回前台活動總覽' : '開啟幹部控制台'}
           </button>
         </div>
       )}
