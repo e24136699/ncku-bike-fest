@@ -1,38 +1,160 @@
-import React from 'react';
+'use client';
 
-const DEPARTMENTS = [
-  { name: '總召團', role: '統籌第二十屆單車節整體方向、跨部門協調與對外代表' },
-  { name: '學術部', role: '規劃科系博覽攤位、模擬面試、科系手冊編撰與講座內容' },
-  { name: '行銷部', role: '負責官方社群經營、主視覺宣傳推廣與高中端招生聯繫' },
-  { name: '設計部', role: '操刀第二十屆主視覺識別、場地佈置美學與周邊紀念品設計' },
-  { name: '公關部', role: '洽談企業贊助合作、物資募集與媒體合作聯繫' },
-  { name: '場務與行政部', role: '負責光復校區動線規劃、硬體設備搭建與活動當日安全維護' },
+import React, { useMemo, useState } from 'react';
+
+interface TeamMember {
+  dept: string;
+  role: string;
+  name: string;
+  major: string;
+  photoUrl: string;
+}
+
+// =========================================================================
+// 【工作人員編輯區】複製一個 { ... } 區塊貼上即可新增幹部或部員，部門標籤會自動產生！
+// =========================================================================
+const TEAM_MEMBERS: TeamMember[] = [
+  {
+    dept: '總召團隊',
+    role: '第二十屆總召',
+    name: '王小明',
+    major: '電機工程學系 116級',
+    photoUrl: 'https://placehold.co/200x200/1E3A5F/F6F4EF?text=Avatar',
+  },
+  {
+    dept: '總召團隊',
+    role: '第二十屆副召',
+    name: '陳小華',
+    major: '企業管理學系 116級',
+    photoUrl: 'https://placehold.co/200x200/C04A3A/F6F4EF?text=Avatar',
+  },
+  {
+    dept: '學術部',
+    role: '學術部部長',
+    name: '林小美',
+    major: '資訊工程學系 117級',
+    photoUrl: 'https://placehold.co/200x200/1E3A5F/F6F4EF?text=Avatar',
+  },
 ];
 
 export default function TeamPage() {
+  const [currentDept, setCurrentDept] = useState<string>('全部');
+
+  const allDepts = useMemo(
+    () => Array.from(new Set(TEAM_MEMBERS.map((m) => m.dept).filter(Boolean))),
+    []
+  );
+
+  const tabs = ['全部', ...allDepts];
+
+  const visibleMembers = useMemo(
+    () =>
+      currentDept === '全部'
+        ? TEAM_MEMBERS
+        : TEAM_MEMBERS.filter((m) => m.dept === currentDept),
+    [currentDept]
+  );
+
+  const displayDepts = currentDept === '全部' ? allDepts : [currentDept];
+
   return (
-    <main className="page-container" style={{ paddingTop: 36 }}>
-      <div style={{ marginBottom: 24 }}>
-        <div style={{ fontSize: '0.8rem', color: 'var(--terracotta-accent)', fontWeight: 700, letterSpacing: '0.1em' }}>
-          ORGANIZING TEAM
+    <main className="page-container" style={{ paddingBottom: 80 }}>
+      {/* 部門快速篩選列與人數統計 */}
+      <div
+        style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          gap: 12,
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          marginBottom: 24,
+        }}
+      >
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+          {tabs.map((dept) => {
+            const isActive = dept === currentDept;
+            return (
+              <button
+                key={dept}
+                type="button"
+                onClick={() => setCurrentDept(dept)}
+                className={`tab-btn ${isActive ? 'active' : ''}`}
+                style={
+                  isActive
+                    ? { boxShadow: '0 3px 10px rgba(30, 58, 95, 0.2)' }
+                    : undefined
+                }
+              >
+                {dept}
+              </button>
+            );
+          })}
         </div>
-        <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.85rem', color: 'var(--navy-primary)' }}>
-          2027 第二十屆成大單車節籌備團隊
-        </h2>
-        <p style={{ color: 'var(--text-secondary)', marginTop: 6 }}>
-          由一群熱愛成大、致力於為高中生搭建探索橋樑的成大學生共同組成。
-        </p>
+
+        <div style={{ fontSize: '0.84rem', color: 'var(--text-muted)', fontWeight: 500 }}>
+          共 {visibleMembers.length} 位團隊成員
+        </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 18 }}>
-        {DEPARTMENTS.map((dept) => (
-          <div key={dept.name} style={{ background: '#FFF', border: '1px solid var(--border-light)', borderRadius: 12, padding: 24 }}>
-            <h3 style={{ fontFamily: 'var(--font-serif)', color: 'var(--navy-primary)', fontSize: '1.15rem', marginBottom: 8 }}>
-              {dept.name}
-            </h3>
-            <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', lineHeight: 1.7 }}>{dept.role}</p>
-          </div>
-        ))}
+      {/* 部門區塊與成員卡片 */}
+      <div>
+        {displayDepts.map((dept) => {
+          const list = visibleMembers.filter((m) => m.dept === dept);
+          return (
+            <section key={dept} style={{ marginBottom: 36 }}>
+              <h2
+                style={{
+                  fontFamily: 'var(--font-serif)',
+                  color: 'var(--navy-primary)',
+                  fontSize: '1.3rem',
+                  borderLeft: '4px solid var(--navy-primary)',
+                  paddingLeft: 14,
+                  marginBottom: 18,
+                }}
+              >
+                {dept}
+              </h2>
+
+              <div className="team-grid">
+                {list.map((m, idx) => (
+                  <div className="member-card" key={`${m.name}-${idx}`}>
+                    <img
+                      className="member-avatar"
+                      src={m.photoUrl}
+                      referrerPolicy="no-referrer"
+                      alt={m.name}
+                      style={{ background: 'var(--bg-subtle)' }}
+                    />
+                    <div
+                      style={{
+                        fontSize: '0.78rem',
+                        fontWeight: 700,
+                        color: 'var(--terracotta-accent)',
+                        letterSpacing: '0.06em',
+                      }}
+                    >
+                      {m.role}
+                    </div>
+                    <div
+                      style={{
+                        fontFamily: 'var(--font-serif)',
+                        fontSize: '1.18rem',
+                        fontWeight: 700,
+                        color: 'var(--navy-primary)',
+                        margin: '4px 0',
+                      }}
+                    >
+                      {m.name}
+                    </div>
+                    <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+                      {m.major}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          );
+        })}
       </div>
     </main>
   );
