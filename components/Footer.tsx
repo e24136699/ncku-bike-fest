@@ -5,12 +5,12 @@ export default function Footer() {
   return (
     <footer
       style={{
-        marginTop: 'auto',
-        borderTop: '1px solid var(--border-medium)',
-        background: 'var(--navy-primary)',
-        color: '#F5F2EB',
-        padding: '40px 24px',
-      }}
+    width: '100%',
+    marginTop: 0,
+    background: '#1E3A5F',
+    color: '#F5F2EB',
+    padding: '40px 20px',
+  }}
     >
       <div
         style={{

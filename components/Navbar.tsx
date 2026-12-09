@@ -18,8 +18,8 @@ interface RegistrationItem {
 }
 
 const NAV_ITEMS = [
-  { label: '報名系統', href: '/' },
   { label: '活動簡介', href: '/about' },
+  { label: '報名系統', href: '/' },
   { label: '常見問題', href: '/faq' },
   { label: '科系手冊', href: '/handbook' },
   { label: '贊助廠商', href: '/sponsors' },
