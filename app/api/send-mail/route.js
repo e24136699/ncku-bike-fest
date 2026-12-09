@@ -1,29 +1,43 @@
 import { NextResponse } from 'next/server';
+import { createClient } from '@supabase/supabase-js';
 
-export async function POST(request) {
+export async function POST(request: Request) {
   try {
-    const body = await request.json();
-    const gasUrl = process.env.GAS_MAIL_WEBHOOK_URL;
-    const mailSecret = process.env.GAS_MAIL_SECRET;
+    // 1. 檢查請求是否附帶登入 Token
+    const authHeader = request.headers.get('Authorization');
+    const token = authHeader?.replace('Bearer ', '');
+    if (!token) {
+      return NextResponse.json({ error: '未登入，拒絕發送通知信' }, { status: 401 });
+    }
 
-    if (!gasUrl || !mailSecret) {
-      return NextResponse.json({ status: 'skipped', message: '未設定 GAS 寄信環境變數' });
+    // 2. 向 Supabase 驗證此 Token 是否為真實有效的使用者
+    const supabase = createClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+    );
+    const { data: { user }, error: authError } = await supabase.auth.getUser(token);
+    if (authError || !user) {
+      return NextResponse.json({ error: '登入憑證無效或已過期' }, { status: 401 });
+    }
+
+    // 3. 驗證通過，才轉發給 Google Apps Script 寄信
+    const body = await request.json();
+    const gasUrl = process.env.GAS_WEBHOOK_URL;
+    const secretToken = process.env.GAS_SECRET_TOKEN;
+
+    if (!gasUrl || !secretToken) {
+      return NextResponse.json({ error: '伺服器寄信環境變數未設定' }, { status: 500 });
     }
 
     const res = await fetch(gasUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        action: 'sendMailFromNext',
-        mailSecret,
-        ...body,
-      }),
+      body: JSON.stringify({ ...body, token: secretToken }),
     });
 
     const data = await res.json();
     return NextResponse.json(data);
-  } catch (error) {
-    console.error('呼叫 GAS 寄信失敗:', error);
-    return NextResponse.json({ status: 'error', message: '寄信排程異常' }, { status: 500 });
+  } catch (err) {
+    return NextResponse.json({ error: '寄信轉發失敗' }, { status: 500 });
   }
 }

@@ -90,9 +90,13 @@ export default function Navbar() {
     if (!error) {
       setConfirmCancelId(null);
       setMyRegistrations((prev) => prev.filter((item) => item.reg_id !== reg.reg_id));
+      const { data: { session } } = await supabase.auth.getSession();
       fetch('/api/send-mail', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${session?.access_token || ''}`,
+        },
         body: JSON.stringify({
           mailType: 'cancel',
           location: '',

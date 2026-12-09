@@ -63,7 +63,7 @@ interface RegistrationItem {
   created_at?: string;
 }
 
-export default function HomePage() {
+export default function RegisterPage() {
   // 使用者與權限狀態
   const [user, setUser] = useState<any>(null);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -112,57 +112,68 @@ export default function HomePage() {
     setTimeout(() => setToastMsg(''), 3500);
   };
 
-  // 初始化：載入公開活動 + 監聽 Google 登入狀態（支援主動交換 PKCE code）
-const authInitRan = useRef(false);
-
-useEffect(() => {
-  if (authInitRan.current) return;
-  authInitRan.current = true;
-
-  fetchPublicData();
-
-  const initAuth = async () => {
-    // 讀取網址列回傳的 #access_token
-    if (window.location.hash && window.location.hash.includes('access_token=')) {
-      const hashParams = new URLSearchParams(window.location.hash.substring(1));
-      const access_token = hashParams.get('access_token');
-      const refresh_token = hashParams.get('refresh_token');
-
-      if (access_token && refresh_token) {
-        window.history.replaceState({}, document.title, window.location.pathname);
-        const { data, error } = await supabase.auth.setSession({
-          access_token,
-          refresh_token,
-        });
-        if (error) {
-          showToast(`登入設定失敗：${error.message}`);
-          setAuthLoading(false);
-          return;
-        }
-        if (data?.session?.user) {
-          await handleUserSession(data.session.user);
-          return;
-        }
-      }
-    }
-
+  // 統一帶上 Google 登入 Token 呼叫受保護的寄信 API
+  const sendProtectedMail = async (payload: Record<string, any>) => {
     const { data: { session } } = await supabase.auth.getSession();
-    await handleUserSession(session?.user ?? null);
+    return fetch('/api/send-mail', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${session?.access_token || ''}`,
+      },
+      body: JSON.stringify(payload),
+    });
   };
 
-  initAuth();
+  // 初始化：載入公開活動 + 監聽 Google 登入狀態
+  const authInitRan = useRef(false);
 
-  const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-    handleUserSession(session?.user ?? null);
-  });
+  useEffect(() => {
+    if (authInitRan.current) return;
+    authInitRan.current = true;
 
-  return () => subscription.unsubscribe();
-}, []);
+    fetchPublicData();
+
+    const initAuth = async () => {
+      if (window.location.hash && window.location.hash.includes('access_token=')) {
+        const hashParams = new URLSearchParams(window.location.hash.substring(1));
+        const access_token = hashParams.get('access_token');
+        const refresh_token = hashParams.get('refresh_token');
+
+        if (access_token && refresh_token) {
+          window.history.replaceState({}, document.title, window.location.pathname);
+          const { data, error } = await supabase.auth.setSession({
+            access_token,
+            refresh_token,
+          });
+          if (error) {
+            showToast(`登入設定失敗：${error.message}`);
+            setAuthLoading(false);
+            return;
+          }
+          if (data?.session?.user) {
+            await handleUserSession(data.session.user);
+            return;
+          }
+        }
+      }
+
+      const { data: { session } } = await supabase.auth.getSession();
+      await handleUserSession(session?.user ?? null);
+    };
+
+    initAuth();
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      handleUserSession(session?.user ?? null);
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
 
   const handleUserSession = async (currentUser: any) => {
     setUser(currentUser);
     if (currentUser?.email) {
-      // 呼叫後端安全函式直接檢查是否為幹部
       const { data, error } = await supabase.rpc('check_is_admin');
       if (error) {
         showToast(`權限檢查異常：${error.message}`);
@@ -192,13 +203,12 @@ useEffect(() => {
   const handleGoogleLogin = async () => {
     await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: window.location.origin },
+      options: { redirectTo: window.location.href },
     });
   };
 
   const handleLogout = async () => {
     await supabase.auth.signOut({ scope: 'local' });
-    // 清除瀏覽器殘留的登入快取
     Object.keys(localStorage).forEach((key) => {
       if (key.startsWith('sb-')) localStorage.removeItem(key);
     });
@@ -253,7 +263,7 @@ useEffect(() => {
     setDuplicateWarning(null);
   };
 
-  // 送出報名（寫入 Supabase + 背景通知 GAS 寄信）
+  // 送出報名（寫入 Supabase + 帶 Token 通知 GAS 寄信）
   const handleSubmitRegistration = async (e?: React.FormEvent, forceDuplicate = false) => {
     if (e) e.preventDefault();
     if (!selectedEvent || !user) return;
@@ -269,7 +279,6 @@ useEffect(() => {
     const ses = selectedEvent.sessions.find((s) => s.id === selectedSessionId);
     if (!ses) return;
 
-    // 整理自訂欄位答案
     const formattedExtra: Record<string, string> = {};
     for (const cf of selectedEvent.custom_fields || []) {
       const val = customAnswers[cf.label];
@@ -284,7 +293,6 @@ useEffect(() => {
       }
     }
 
-    // 自動備份原本登入的 Google 信箱，以防聯絡信箱填錯
     if (user.email) {
       formattedExtra['原始登入信箱'] = user.email;
     }
@@ -328,7 +336,6 @@ useEffect(() => {
       return;
     }
 
-    // 報名成功！更新本地計數並背景呼叫 GAS 寄發報名成功確認信
     setDuplicateWarning(null);
     setSessionCounts((prev) => ({ ...prev, [ses.id]: (prev[ses.id] || 0) + 1 }));
     setRegReceipt({
@@ -340,29 +347,25 @@ useEffect(() => {
       phone: regPhone.trim(),
     });
 
-    fetch('/api/send-mail', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        mailType: 'register',
-        location: selectedEvent.location || '',
-        reg: {
-          regId,
-          eventId: selectedEvent.id,
-          eventTitle: selectedEvent.title,
-          sessionId: ses.id,
-          sessionName: ses.name,
-          sessionTimeText,
-          name: regName.trim(),
-          email: regEmail.trim(),
-          phone: regPhone.trim(),
-          extraData: formattedExtra,
-        },
-      }),
+    sendProtectedMail({
+      mailType: 'register',
+      location: selectedEvent.location || '',
+      reg: {
+        regId,
+        eventId: selectedEvent.id,
+        eventTitle: selectedEvent.title,
+        sessionId: ses.id,
+        sessionName: ses.name,
+        sessionTimeText,
+        name: regName.trim(),
+        email: regEmail.trim(),
+        phone: regPhone.trim(),
+        extraData: formattedExtra,
+      },
     }).catch(() => {});
   };
 
-  // 開啟「我的報名紀錄」（直接用登入的 Google 帳號查詢，免手動輸入！）
+  // 開啟「我的報名紀錄」
   const openMyRegistrations = async () => {
     if (!user) return;
     setShowMyRegModal(true);
@@ -377,7 +380,7 @@ useEffect(() => {
     setLoadingMyRegs(false);
   };
 
-  // 取消個人報名 + 通知 GAS 寄發取消通知信
+  // 取消個人報名 + 帶 Token 通知 GAS 寄發取消通知信
   const handleCancelRegistration = async (reg: RegistrationItem) => {
     if (confirmCancelId !== reg.reg_id) {
       setConfirmCancelId(reg.reg_id);
@@ -399,21 +402,17 @@ useEffect(() => {
     }));
 
     const ev = events.find((e) => e.id === reg.event_id);
-    fetch('/api/send-mail', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        mailType: 'cancel',
-        location: ev?.location || '',
-        reg: {
-          regId: reg.reg_id,
-          eventTitle: reg.event_title,
-          sessionName: reg.session_name,
-          sessionTimeText: reg.session_time_text || '',
-          name: reg.name,
-          email: reg.email,
-        },
-      }),
+    sendProtectedMail({
+      mailType: 'cancel',
+      location: ev?.location || '',
+      reg: {
+        regId: reg.reg_id,
+        eventTitle: reg.event_title,
+        sessionName: reg.session_name,
+        sessionTimeText: reg.session_time_text || '',
+        name: reg.name,
+        email: reg.email,
+      },
     }).catch(() => {});
   };
 
@@ -440,7 +439,6 @@ useEffect(() => {
     });
   };
 
-  // 幹部控制台：開啟新增 / 編輯活動表單
   // 幹部控制台：開啟新增 / 編輯活動表單
   const openEditor = (ev?: EventItem) => {
     setEditorError('');
@@ -480,7 +478,6 @@ useEffect(() => {
   };
 
   // 幹部控制台：儲存活動至 Supabase
-  // 幹部控制台：儲存活動至 Supabase
   const handleSaveEvent = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingEvent) return;
@@ -494,7 +491,6 @@ useEffect(() => {
     }
 
     setSavingEvent(true);
-    // 將空字串的時間轉為 null，避免 PostgreSQL timestamptz 欄位報錯
     const payload = {
       ...editingEvent,
       reg_start: editingEvent.reg_start ? new Date(editingEvent.reg_start).toISOString() : null,
@@ -524,7 +520,7 @@ useEffect(() => {
     }
   };
 
-  // 幹部控制台：手動觸發寄發行前通知信（透過 GAS 排程）
+  // 幹部控制台：手動觸發寄發行前通知信（帶 Token 呼叫 GAS 排程）
   const handleSendPreEventMail = async (ev: EventItem) => {
     const targetRegs = adminRegistrations.filter((r) => r.event_id === ev.id);
     if (targetRegs.length === 0) {
@@ -533,22 +529,18 @@ useEffect(() => {
     }
     if (!window.confirm(`確定要立即為「${ev.title}」的 ${targetRegs.length} 位報名者排入寄發行前通知信嗎？`)) return;
 
-    const res = await fetch('/api/send-mail', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        mailType: 'pre_event',
-        location: ev.location || '',
-        preMailConfig: ev.pre_event_mail,
-        registrations: targetRegs.map((r) => ({
-          regId: r.reg_id,
-          eventTitle: r.event_title,
-          sessionName: r.session_name,
-          sessionTimeText: r.session_time_text || '',
-          name: r.name,
-          email: r.email,
-        })),
-      }),
+    const res = await sendProtectedMail({
+      mailType: 'pre_event',
+      location: ev.location || '',
+      preMailConfig: ev.pre_event_mail,
+      registrations: targetRegs.map((r) => ({
+        regId: r.reg_id,
+        eventTitle: r.event_title,
+        sessionName: r.session_name,
+        sessionTimeText: r.session_time_text || '',
+        name: r.name,
+        email: r.email,
+      })),
     });
     const result = await res.json();
     if (result.status === 'ok') {
@@ -597,10 +589,9 @@ useEffect(() => {
     : events.filter((e) => e.category === currentCategory);
 
   return (
-    <div>
-      
+    <div style={{ background: 'var(--bg-canvas)' }}>
       {isAdmin && (
-        <div style={{ maxWidth: 1140, margin: '18px auto 0', padding: '0 20px', display: 'flex', justifyContent: 'flex-end' }}>
+        <div style={{ maxWidth: 1140, margin: '0 auto', padding: '18px 20px 0', display: 'flex', justifyContent: 'flex-end' }}>
           <button
             className="btn btn-accent btn-sm"
             onClick={() => (showAdminPanel ? setShowAdminPanel(false) : enterAdminPanel())}
@@ -696,7 +687,7 @@ useEffect(() => {
       ) : (
         <>
           {/* 前台篩選列 */}
-          <div className="filter-bar">
+          <div className="filter-bar" style={{ marginTop: 0, paddingTop: 28 }}>
             <div className="category-tabs">
               {['全部', '導覽體驗', '分享講座', '展演互動', '靜態展覽'].map((cat) => (
                 <button
@@ -730,7 +721,7 @@ useEffect(() => {
           </div>
 
           {/* 前台活動列表 */}
-          <main className="container" style={{ paddingBottom: 64 }}>
+          <main className="container" style={{ paddingBottom: 80 }}>
             {publicViewMode === 'cards' ? (
               <div className="event-grid">
                 {filteredEvents.length === 0 && !loadingEvents ? (
@@ -937,41 +928,41 @@ useEffect(() => {
                           {regError && <div className="inline-alert">{regError}</div>}
 
                           <div className="form-group">
-                          <label>2. 參加者姓名 *</label>
-                          <input
-                            type="text"
-                            className="form-control"
-                            required
-                            value={regName}
-                            onChange={(e) => setRegName(e.target.value)}
-                            placeholder="輸入姓名以便現場核對"
-                          />
-                        </div>
+                            <label>2. 參加者姓名 *</label>
+                            <input
+                              type="text"
+                              className="form-control"
+                              required
+                              value={regName}
+                              onChange={(e) => setRegName(e.target.value)}
+                              placeholder="輸入姓名以便現場核對"
+                            />
+                          </div>
 
-                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-                          <div className="form-group">
-                            <label>3. 電子郵件 *</label>
-                            <input
-                              type="email"
-                              className="form-control"
-                              required
-                              value={regEmail}
-                              onChange={(e) => setRegEmail(e.target.value)}
-                              placeholder="輸入常用信箱以接收通知"
-                            />
+                          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                            <div className="form-group">
+                              <label>3. 電子郵件 *</label>
+                              <input
+                                type="email"
+                                className="form-control"
+                                required
+                                value={regEmail}
+                                onChange={(e) => setRegEmail(e.target.value)}
+                                placeholder="輸入常用信箱以接收通知"
+                              />
+                            </div>
+                            <div className="form-group">
+                              <label>4. 行動電話 *</label>
+                              <input
+                                type="tel"
+                                className="form-control"
+                                required
+                                value={regPhone}
+                                onChange={(e) => setRegPhone(e.target.value)}
+                                placeholder="0912345678"
+                              />
+                            </div>
                           </div>
-                          <div className="form-group">
-                            <label>4. 行動電話 *</label>
-                            <input
-                              type="tel"
-                              className="form-control"
-                              required
-                              value={regPhone}
-                              onChange={(e) => setRegPhone(e.target.value)}
-                              placeholder="0912345678"
-                            />
-                          </div>
-                        </div>
 
                           {/* 動態自訂欄位 */}
                           {(selectedEvent.custom_fields || []).map((cf, idx) => (
@@ -1064,7 +1055,7 @@ useEffect(() => {
         </div>
       )}
 
-      {/* 彈窗 2：查詢與取消我的報名（免輸資料，直接讀取該 Google 帳號紀錄） */}
+      {/* 彈窗 2：查詢與取消我的報名 */}
       {showMyRegModal && (
         <div className="modal-overlay" onClick={(e) => e.target === e.currentTarget && setShowMyRegModal(false)}>
           <div className="modal-box" style={{ maxWidth: 640 }}>
@@ -1265,7 +1256,7 @@ useEffect(() => {
 
                 {editingEvent.need_reg && (
                   <>
-                    {/* 區塊 A：場次、時段與人數上限設定（雙排卡片式） */}
+                    {/* 區塊 A：場次、時段與人數上限設定 */}
                     <div className="form-group" style={{ background: '#F9F6F0', padding: 16, borderRadius: 10, border: '1px solid #E5DEC9' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
                         <label style={{ margin: 0, fontWeight: 700, color: 'var(--navy-primary)' }}>場次、時段與人數上限設定 *</label>
