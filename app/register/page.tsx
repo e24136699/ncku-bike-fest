@@ -178,6 +178,15 @@ export default function RegisterPage() {
       if (error) {
         showToast(`權限檢查異常：${error.message}`);
       }
+      // 再次確認目前沒有在等待期間按登出，避免舊請求覆蓋登出狀態
+      const { data: { session: latestSession } } = await supabase.auth.getSession();
+      if (!latestSession?.user) {
+        setUser(null);
+        setIsAdmin(false);
+        setShowAdminPanel(false);
+        setAuthLoading(false);
+        return;
+      }
       const adminStatus = data === true;
       setIsAdmin(adminStatus);
       if (!adminStatus) setShowAdminPanel(false);
@@ -590,7 +599,7 @@ export default function RegisterPage() {
 
   return (
     <div style={{ background: 'var(--bg-canvas)' }}>
-      {isAdmin && (
+      {user && isAdmin && (
         <div style={{ maxWidth: 1140, margin: '0 auto', padding: '18px 20px 0', display: 'flex', justifyContent: 'flex-end' }}>
           <button
             className="btn btn-accent btn-sm"
