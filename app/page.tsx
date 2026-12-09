@@ -598,66 +598,18 @@ useEffect(() => {
 
   return (
     <div>
-      {/* 頁首區 */}
-      <header className="site-header">
-        <div className="header-container">
-          <div className="brand-title">
-            <div className="brand-eyebrow">
-              <span>NCKU 20TH BIKE FEST</span>
-              <span className="dot" />
-              <span>第二十屆成大單車節官方報名平台</span>
-            </div>
-            <h1>第二十屆成大單車節｜活動總覽與線上報名</h1>
-            <p className="brand-desc">探索科系博覽、實作工作坊與主題講座，登入 Google 帳號即可預約參與。</p>
-          </div>
-
-          <div className="header-right-group">
-            <div className="auth-bar">
-              {/* 返回第20屆成大單車節 Google Sites 官網按鈕 */}
-              <a
-                href="https://sites.google.com/gs.ncku.edu.tw/ncku20thbikefest/%E6%B4%BB%E5%8B%95%E7%B0%A1%E4%BB%8B"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-outline btn-sm"
-                style={{ textDecoration: 'none' }}
-              >
-                ← 返回單車節官網
-              </a>
-
-              {!authLoading && (
-                <>
-                  {user ? (
-                    <>
-                      <div className="user-pill">
-                        <span>{user.user_metadata?.full_name || user.email}</span>
-                        {isAdmin && <span className="admin-tag">幹部權限</span>}
-                      </div>
-                      <button className="btn btn-outline btn-sm" onClick={openMyRegistrations}>
-                        查詢 / 取消我的報名
-                      </button>
-                      {isAdmin && (
-                        <button
-                          className="btn btn-accent btn-sm"
-                          onClick={() => (showAdminPanel ? setShowAdminPanel(false) : enterAdminPanel())}
-                        >
-                          {showAdminPanel ? '← 返回前台活動總覽' : '⚙ 幹部控制台'}
-                        </button>
-                      )}
-                      <button className="btn btn-sm" style={{ background: '#E2DDD5' }} onClick={handleLogout}>
-                        登出
-                      </button>
-                    </>
-                  ) : (
-                    <button className="btn btn-google" onClick={handleGoogleLogin}>
-                      使用 Google 帳號登入（報名 / 查詢）
-                    </button>
-                  )}
-                </>
-              )}
-            </div>
-          </div>
+      
+      {isAdmin && (
+        <div style={{ maxWidth: 1200, margin: '16px auto 0', padding: '0 24px', display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+          <span className="admin-tag">幹部權限已啟用</span>
+          <button
+            className="btn btn-accent btn-sm"
+            onClick={() => (showAdminPanel ? setShowAdminPanel(false) : enterAdminPanel())}
+          >
+            {showAdminPanel ? '← 返回前台活動總覽' : '⚙ 開啟幹部控制台'}
+          </button>
         </div>
-      </header>
+      )}
 
       {/* 幹部管理後台面板 */}
       {showAdminPanel && isAdmin ? (
