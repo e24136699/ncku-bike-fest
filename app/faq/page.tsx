@@ -2,85 +2,69 @@
 
 import React, { useState } from 'react';
 
+// =========================================================================
+// 【工作人員編輯區】複製一個 { ... } 區塊貼上即可新增問題，分類會自動產生按鈕！
+// =========================================================================
 const FAQ_LIST = [
   {
-    q: '參加 2027 成大單車節需要買門票或付費嗎？',
-    a: '不需要！成大單車節全區科系博覽與露天舞台皆為免費自由入場；部分室內工作坊、模擬面試與導覽體驗因場地座位有限，需事先於本網站「報名系統」免費預約名額。',
+    category: '報名相關',
+    q: '參加成大單車節需要報名費嗎？',
+    a: '成大單車節所有展覽、講座與體驗活動皆為完全免費！部分場次因空間限制需提前線上預約名額，其餘「開放式活動」皆可直接自由入場。',
   },
   {
-    q: '如何報名特定講座或工作坊？沒有 Google 帳號怎麼辦？',
-    a: '請先點擊網站右上角「使用 Google 帳號登入」，即可選擇欲參加的活動場次並填寫報名表單。若無個人 Google 帳號，可使用家長或師長的 Google 帳號登入，並在報名表中填寫參加者本人的姓名與聯絡資訊。',
+    category: '報名相關',
+    q: '報名成功後如何查詢或取消預約？',
+    a: '請使用原報名時的 Google 帳號登入網站，點擊右上角的「查詢 / 取消我的報名」按鈕，即可檢視所有已預約場次或線上辦理取消。',
   },
   {
-    q: '報名成功後臨時有事無法參加，該如何取消？',
-    a: '請使用原報名時登入的 Google 帳號登入網站，點擊右上角「查詢 / 取消我的報名」，找到該筆活動紀錄後點擊「取消報名」即可釋出名額，系統亦會寄發取消通知信。',
+    category: '參加資格',
+    q: '不是高中生（例如國中生、家長或一般民眾）可以參加嗎？',
+    a: '非常歡迎！活動主要針對高中職學生規劃升學與科系探索內容，同時也歡迎家長陪同參與。若家長需替多位孩子報名同一場次，可使用同一組 Google 帳號在系統中分別登記名額。',
   },
   {
-    q: '現場會有提供參加證明或學習歷程佐證嗎？',
-    a: '部分工作坊與模擬面試活動將於活動結束並完成簽到退後核發電子或紙本參與證明，詳細規定請參閱各活動詳情頁面之「報名與參與注意事項」。',
-  },
-  {
-    q: '活動當天如果下雨，會取消或延期嗎？',
-    a: '活動原則上風雨無阻照常舉行，若遇豪雨或颱風等不可抗力天候因素，室內講座與工作坊將照常舉辦，戶外攤位調整資訊將第一時間公告於官方 Instagram 與 Facebook 粉專。',
+    category: '交通指引',
+    q: '活動當天如何前往國立成功大學？',
+    a: '搭乘台鐵至「台南火車站」後站出口步行約 5 分鐘即可抵達光復校區；若搭乘高鐵至「高鐵台南站」，可轉乘台鐵沙崙線至台南火車站後站。',
   },
 ];
 
 export default function FaqPage() {
-  const [openIdx, setOpenIdx] = useState<number | null>(0);
+  const [currentCat, setCurrentCat] = useState('全部');
+  const cats = ['全部', ...Array.from(new Set(FAQ_LIST.map((item) => item.category)))];
+  const filtered = currentCat === '全部' ? FAQ_LIST : FAQ_LIST.filter((x) => x.category === currentCat);
 
   return (
-    <main className="container" style={{ paddingTop: 36, maxWidth: 880 }}>
-      <div style={{ marginBottom: 24 }}>
-        <div style={{ fontSize: '0.8rem', color: 'var(--terracotta-accent)', fontWeight: 700, letterSpacing: '0.1em' }}>
-          FREQUENTLY ASKED QUESTIONS
+    <main className="page-container">
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', justifyContent: 'space-between', marginBottom: 24 }}>
+        <div className="trans-tabs" style={{ marginBottom: 0 }}>
+          {cats.map((c) => (
+            <button
+              key={c}
+              type="button"
+              className={`trans-tab ${c === currentCat ? 'active' : ''}`}
+              onClick={() => setCurrentCat(c)}
+            >
+              {c}
+            </button>
+          ))}
         </div>
-        <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.85rem', color: 'var(--navy-primary)' }}>
-          常見問題 FAQ
-        </h2>
+        <div style={{ fontSize: '0.84rem', color: '#858077', fontWeight: 500 }}>
+          共 {filtered.length} 則問題
+        </div>
       </div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-        {FAQ_LIST.map((item, idx) => {
-          const isOpen = openIdx === idx;
-          return (
-            <div
-              key={idx}
-              style={{
-                background: '#FFF',
-                border: '1px solid var(--border-light)',
-                borderRadius: 10,
-                overflow: 'hidden',
-              }}
-            >
-              <button
-                type="button"
-                onClick={() => setOpenIdx(isOpen ? null : idx)}
-                style={{
-                  width: '100%',
-                  textAlign: 'left',
-                  padding: '18px 22px',
-                  background: 'transparent',
-                  border: 'none',
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  cursor: 'pointer',
-                  fontWeight: 700,
-                  fontSize: '1rem',
-                  color: 'var(--navy-primary)',
-                }}
-              >
-                <span>Q{idx + 1}. {item.q}</span>
-                <span style={{ color: 'var(--terracotta-accent)', fontSize: '1.2rem' }}>{isOpen ? '−' : '＋'}</span>
-              </button>
-              {isOpen && (
-                <div style={{ padding: '0 22px 18px', color: 'var(--text-secondary)', lineHeight: 1.75, borderTop: '1px dashed var(--border-light)', paddingTop: 14 }}>
-                  {item.a}
-                </div>
-              )}
-            </div>
-          );
-        })}
+      <div>
+        {filtered.map((item, idx) => (
+          <details className="faq-details" key={`${currentCat}_${idx}`} open={idx === 0}>
+            <summary>
+              <span>
+                <span className="cat-badge">{item.category}</span>
+                {item.q}
+              </span>
+            </summary>
+            <div className="faq-ans">{item.a}</div>
+          </details>
+        ))}
       </div>
     </main>
   );

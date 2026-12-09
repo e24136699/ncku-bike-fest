@@ -1,54 +1,206 @@
-import React from 'react';
+'use client';
 
-const COLLEGES = [
-  { name: '文學院', depts: '中文系、外文系、歷史系、台文系' },
-  { name: '理學院', depts: '數學系、物理系、化學系、地科系、光電系' },
-  { name: '工學院', depts: '機械系、化工系、資源系、材料系、土木系、水利系、工科系、系統系、航太系、環工系、測量系、醫工系' },
-  { name: '管理學院', depts: '會計系、統計系、工資系、企管系、交管系' },
-  { name: '醫學院', depts: '醫學系、牙醫系、藥學系、護理系、醫技系、物治系、職治系、公衛系' },
-  { name: '社會科學院', depts: '法律系、政治系、經濟系、心理系' },
-  { name: '電機資訊學院', depts: '電機系、資訊系' },
-  { name: '規劃與設計學院', depts: '建築系、都計系、工設系' },
-  { name: '生物科學與科技學院', depts: '生科系、生技系' },
+import React, { useState } from 'react';
+import Link from 'next/link';
+
+// =========================================================================
+// 【工作人員編輯區】
+// 1. 只需複製一個 { college: "...", deptName: "...", pdfUrl: "..." }, 貼上即可新增
+// 2. pdfUrl 直接貼上 Google 雲端硬碟「知道連結的任何人皆可檢視」的分享網址即可
+// =========================================================================
+const COLLEGE_ORDER = [
+  '全部學院',
+  '文學院',
+  '理學院',
+  '工學院',
+  '電機資訊學院',
+  '規劃與設計學院',
+  '管理學院',
+  '社會科學院',
+  '醫學院',
+  '生物科學與科技學院',
+  '敏求智慧運算學院 / 不分系',
 ];
 
+const HANDBOOKS_LIST = [
+  {
+    college: '電機資訊學院',
+    deptName: '電機工程學系',
+    pdfUrl: 'https://drive.google.com/file/d/1NeGXr3k_3D545qTreb7N8NEmV_PVU8_M/view?usp=sharing',
+  },
+  { college: '電機資訊學院', deptName: '資訊工程學系', pdfUrl: '' },
+  { college: '工學院', deptName: '機械工程學系', pdfUrl: '' },
+  { college: '規劃與設計學院', deptName: '建築學系', pdfUrl: '' },
+  { college: '醫學院', deptName: '醫學系', pdfUrl: '' },
+  { college: '管理學院', deptName: '工業與資訊管理學系', pdfUrl: '' },
+  { college: '文學院', deptName: '台灣文學系', pdfUrl: '' },
+  { college: '理學院', deptName: '物理學系', pdfUrl: '' },
+  { college: '社會科學院', deptName: '心理學系', pdfUrl: '' },
+  { college: '生物科學與科技學院', deptName: '生命科學系', pdfUrl: '' },
+  { college: '敏求智慧運算學院 / 不分系', deptName: '全校不分系學士學位學程', pdfUrl: '' },
+];
+
+function parsePdfLinks(rawUrl: string) {
+  const url = String(rawUrl || '').trim();
+  if (!url || !/^https?:\/\//i.test(url)) {
+    return { valid: false, previewUrl: '', externalUrl: '' };
+  }
+  const driveMatch = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) || url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+  if (driveMatch && driveMatch[1]) {
+    const fileId = driveMatch[1];
+    return {
+      valid: true,
+      previewUrl: `https://drive.google.com/file/d/${fileId}/preview`,
+      externalUrl: `https://drive.google.com/file/d/${fileId}/view`,
+    };
+  }
+  return { valid: true, previewUrl: url, externalUrl: url };
+}
+
 export default function HandbookPage() {
+  const [activeCollege, setActiveCollege] = useState('全部學院');
+  const [searchKeyword, setSearchKeyword] = useState('');
+  const [previewModal, setPreviewModal] = useState<{ title: string; previewUrl: string; externalUrl: string } | null>(null);
+
+  const filtered = HANDBOOKS_LIST.filter((item) => {
+    const matchCollege = activeCollege === '全部學院' || item.college === activeCollege;
+    if (!matchCollege) return false;
+    if (!searchKeyword.trim()) return true;
+    return `${item.deptName} ${item.college}`.toLowerCase().includes(searchKeyword.trim().toLowerCase());
+  });
+
   return (
-    <main className="container" style={{ paddingTop: 36 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 16, marginBottom: 24 }}>
-        <div>
-          <div style={{ fontSize: '0.8rem', color: 'var(--terracotta-accent)', fontWeight: 700, letterSpacing: '0.1em' }}>
-            DEPARTMENT HANDBOOK
+    <main className="page-container">
+      {/* 搜尋與學院篩選列 */}
+      <section style={{ marginBottom: 24 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginBottom: 16 }}>
+          <div style={{ position: 'relative', flex: 1, minWidth: 240, maxWidth: 420 }}>
+            <input
+              type="text"
+              className="form-control"
+              placeholder="搜尋學系或學院名稱（例如：電機、建築、醫學院）..."
+              value={searchKeyword}
+              onChange={(e) => setSearchKeyword(e.target.value)}
+            />
           </div>
-          <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.85rem', color: 'var(--navy-primary)' }}>
-            2027 成大單車節｜科系手冊總覽
-          </h2>
-          <p style={{ color: 'var(--text-secondary)', marginTop: 6 }}>
-            彙整國立成功大學九大學院學系特色、課程地圖與學長姐經驗分享。
-          </p>
+          <div style={{ fontSize: '0.85rem', color: '#858077', fontWeight: 700 }}>
+            顯示 {filtered.length} / {HANDBOOKS_LIST.length} 個學系手冊
+          </div>
         </div>
-        {/* 日後可將 href 換成你們科系手冊的 Google Drive 雲端 PDF 連結 */}
-        <a
-          href="https://sites.google.com/gs.ncku.edu.tw/ncku20thbikefest/%E7%A7%91%E7%B3%BB%E6%89%8B%E5%86%8A"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="btn btn-primary"
-          style={{ textDecoration: 'none' }}
-        >
-          開啟完整版科系手冊雲端連結 ↗
-        </a>
+
+        <div className="trans-tabs" style={{ marginBottom: 0 }}>
+          {COLLEGE_ORDER.map((col) => (
+            <button
+              key={col}
+              type="button"
+              className={`trans-tab ${col === activeCollege ? 'active' : ''}`}
+              onClick={() => setActiveCollege(col)}
+            >
+              {col}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* 科系手冊卡片列表 */}
+      <section className="dept-grid">
+        {filtered.length === 0 ? (
+          <div style={{ gridColumn: '1 / -1', background: '#FFF', border: '1px solid #E2DDD5', borderRadius: 10, padding: '48px 20px', textAlign: 'center' }}>
+            <p style={{ fontWeight: 700, color: '#1E3A5F', marginBottom: 6 }}>找不到符合條件的科系手冊</p>
+            <p style={{ fontSize: '0.88rem', color: '#595650' }}>請嘗試切換其他學院標籤，或清除搜尋關鍵字重新瀏覽。</p>
+          </div>
+        ) : (
+          filtered.map((item) => {
+            const links = parsePdfLinks(item.pdfUrl);
+            return (
+              <article className={`dept-card ${links.valid ? '' : 'is-pending'}`} key={item.deptName}>
+                <div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+                    <span style={{ fontSize: '0.76rem', fontWeight: 700, color: links.valid ? '#C04A3A' : '#858077' }}>
+                      {item.college}
+                    </span>
+                    <span
+                      style={{
+                        fontSize: '0.7rem',
+                        fontWeight: 700,
+                        padding: '2px 8px',
+                        borderRadius: 99,
+                        background: links.valid ? 'rgba(30, 58, 95, 0.08)' : '#EFECE6',
+                        color: links.valid ? '#1E3A5F' : '#858077',
+                      }}
+                    >
+                      {links.valid ? 'PDF 已上線' : '籌備中'}
+                    </span>
+                  </div>
+                  <h2 className="dept-name">{item.deptName}</h2>
+                </div>
+                <div className="dept-actions">
+                  {links.valid ? (
+                    <>
+                      <button
+                        type="button"
+                        className="btn-card btn-preview"
+                        onClick={() =>
+                          setPreviewModal({
+                            title: `${item.deptName}｜科系手冊電子檔`,
+                            previewUrl: links.previewUrl,
+                            externalUrl: links.externalUrl,
+                          })
+                        }
+                      >
+                        線上預覽
+                      </button>
+                      <a className="btn-card btn-download" href={links.externalUrl} target="_blank" rel="noopener noreferrer">
+                        開啟 / 下載 &rarr;
+                      </a>
+                    </>
+                  ) : (
+                    <span className="btn-card btn-disabled">手冊電子檔籌備中</span>
+                  )}
+                </div>
+              </article>
+            );
+          })
+        )}
+      </section>
+
+      {/* 底部前往報名引導 */}
+      <div className="bottom-cta">
+        <div>
+          <h2>想親自走進系館與學長姐面對面聊嗎？</h2>
+          <p>立即預約成大單車節「深入科系」實作體驗與教授升學講座。</p>
+        </div>
+        <Link href="/" className="btn-cta-accent">
+          前往活動總覽與報名 &rarr;
+        </Link>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 18 }}>
-        {COLLEGES.map((col) => (
-          <div key={col.name} style={{ background: '#FFF', border: '1px solid var(--border-light)', borderRadius: 10, padding: 22 }}>
-            <h3 style={{ fontFamily: 'var(--font-serif)', color: 'var(--navy-primary)', fontSize: '1.15rem', marginBottom: 8 }}>
-              {col.name}
-            </h3>
-            <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', lineHeight: 1.7 }}>{col.depts}</p>
+      {/* PDF 線上預覽彈出視窗 */}
+      {previewModal && (
+        <div className="modal-overlay" onClick={(e) => e.target === e.currentTarget && setPreviewModal(null)}>
+          <div className="modal-box" style={{ maxWidth: 900 }}>
+            <div className="modal-header">
+              <span>{previewModal.title}</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                <a
+                  href={previewModal.externalUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ background: '#C04A3A', color: '#FFF', textDecoration: 'none', fontSize: '0.82rem', fontWeight: 700, padding: '6px 14px', borderRadius: 6 }}
+                >
+                  另開視窗 / 下載 PDF &rarr;
+                </a>
+                <button type="button" className="modal-close" onClick={() => setPreviewModal(null)}>
+                  &times;
+                </button>
+              </div>
+            </div>
+            <div style={{ width: '100%', height: '72vh', minHeight: 460, background: '#EFECE6' }}>
+              <iframe src={previewModal.previewUrl} style={{ width: '100%', height: '100%', border: 'none' }} allow="autoplay" />
+            </div>
           </div>
-        ))}
-      </div>
+        </div>
+      )}
     </main>
   );
 }

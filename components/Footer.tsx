@@ -44,12 +44,39 @@ export default function Footer() {
         </div>
 
         <div>
-          <h4 style={{ fontSize: '0.95rem', fontWeight: 700, marginBottom: 12 }}>活動資訊與社群</h4>
-          <p style={{ fontSize: '0.88rem', opacity: 0.85, lineHeight: 1.8 }}>
-            📍 活動地點：國立成功大學光復校區<br />
-            📧 聯絡信箱：ncku20thbikefest@gs.ncku.edu.tw<br />
-            🔗 官方社群：Instagram / Facebook 搜尋「成大單車節」
-          </p>
+          <h4 style={{ fontSize: '0.95rem', fontWeight: 700, marginBottom: 12 }}>活動資訊與官方社群</h4>
+          <div style={{ fontSize: '0.88rem', opacity: 0.9, lineHeight: 1.9, display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <span>📍 活動地點：國立成功大學光復校區</span>
+            <span>
+              📧 聯絡信箱：
+              <a
+                href="mailto:112h018@gs.ncku.edu.tw"
+                style={{ color: '#F5F2EB', textDecoration: 'underline', textUnderlineOffset: 3 }}
+              >
+                112h018@gs.ncku.edu.tw
+              </a>
+            </span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 4 }}>
+              <span>🔗 官方社群：</span>
+              <a
+                href="https://www.instagram.com/nckubike_official/"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ color: '#F5F2EB', fontWeight: 700, textDecoration: 'underline', textUnderlineOffset: 3 }}
+              >
+                Instagram ↗
+              </a>
+              <span style={{ opacity: 0.5 }}>|</span>
+              <a
+                href="https://www.facebook.com/NCKUbikefestival/photos?locale=zh_TW"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ color: '#F5F2EB', fontWeight: 700, textDecoration: 'underline', textUnderlineOffset: 3 }}
+              >
+                Facebook 粉專 ↗
+              </a>
+            </div>
+          </div>
         </div>
       </div>
 
