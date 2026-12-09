@@ -599,17 +599,7 @@ export default function RegisterPage() {
 
   return (
     <div style={{ background: 'var(--bg-canvas)' }}>
-      {user && isAdmin && (
-        <div style={{ maxWidth: 1140, margin: '0 auto', padding: '18px 20px 0', display: 'flex', justifyContent: 'flex-end' }}>
-          <button
-            className="btn btn-accent btn-sm"
-            onClick={() => (showAdminPanel ? setShowAdminPanel(false) : enterAdminPanel())}
-          >
-            {showAdminPanel ? '← 返回前台活動總覽' : '開啟幹部控制台'}
-          </button>
-        </div>
-      )}
-
+      
       {/* 幹部管理後台面板 */}
       {showAdminPanel && isAdmin ? (
         <section className="container" style={{ paddingBottom: 80 }}>
@@ -709,6 +699,16 @@ export default function RegisterPage() {
               ))}
             </div>
             <div className="filter-right-tools">
+              
+              {user && isAdmin && (
+                <button
+                  className="btn btn-accent btn-sm"
+                  onClick={() => enterAdminPanel()}
+                >
+                  開啟幹部控制台
+                </button>
+              )}
+
               <div className="view-switcher">
                 <button
                   className={`view-switch-btn ${publicViewMode === 'cards' ? 'active' : ''}`}
