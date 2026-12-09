@@ -38,10 +38,34 @@ export default function Navbar() {
   const [confirmCancelId, setConfirmCancelId] = useState<string | null>(null);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
+    const initNavbarAuth = async () => {
+      // 1. 若網址列帶有 Google OAuth 回傳的 #access_token，主動寫入 Supabase Session
+      if (typeof window !== 'undefined' && window.location.hash.includes('access_token=')) {
+        const hashParams = new URLSearchParams(window.location.hash.substring(1));
+        const access_token = hashParams.get('access_token');
+        const refresh_token = hashParams.get('refresh_token');
+
+        if (access_token && refresh_token) {
+          window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
+          const { data } = await supabase.auth.setSession({
+            access_token,
+            refresh_token,
+          });
+          if (data?.session?.user) {
+            setUser(data.session.user);
+            setAuthLoading(false);
+            return;
+          }
+        }
+      }
+
+      // 2. 否則讀取現有的登入狀態
+      const { data: { session } } = await supabase.auth.getSession();
       setUser(session?.user ?? null);
       setAuthLoading(false);
-    });
+    };
+
+    initNavbarAuth();
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       setUser(session?.user ?? null);
@@ -60,11 +84,14 @@ export default function Navbar() {
 
   const handleLogout = async () => {
     await supabase.auth.signOut({ scope: 'local' });
-    Object.keys(localStorage).forEach((key) => {
-      if (key.startsWith('sb-')) localStorage.removeItem(key);
-    });
+    if (typeof window !== 'undefined') {
+      Object.keys(localStorage).forEach((key) => {
+        if (key.startsWith('sb-')) localStorage.removeItem(key);
+      });
+    }
     setUser(null);
-    window.location.href = '/';
+    setMyRegistrations([]);
+    setShowMyRegModal(false);
   };
 
   const openMyRegistrations = async () => {
