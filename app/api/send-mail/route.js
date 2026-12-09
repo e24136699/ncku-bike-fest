@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 
-export async function POST(request: Request) {
+export async function POST(request) {
   try {
     // 1. 檢查請求是否附帶登入 Token
     const authHeader = request.headers.get('Authorization');
@@ -12,8 +12,8 @@ export async function POST(request: Request) {
 
     // 2. 向 Supabase 驗證此 Token 是否為真實有效的使用者
     const supabase = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+      process.env.NEXT_PUBLIC_SUPABASE_URL,
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
     );
     const { data: { user }, error: authError } = await supabase.auth.getUser(token);
     if (authError || !user) {
