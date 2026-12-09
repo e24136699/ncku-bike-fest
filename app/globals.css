@@ -21,19 +21,20 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body {
   font-family: var(--font-sans);
-  background-color: var(--bg-canvas);
+  background-color: var(--navy-primary);
   color: var(--text-main);
   line-height: 1.65;
   letter-spacing: 0.02em;
-  padding-bottom: 80px;
+  padding-bottom: 0;
 }
 .mono { font-family: var(--font-mono); letter-spacing: 0.04em; }
 
-/* 頁首設計 */
+/* 頁首設計（左右 padding 設為 0 讓書籤列完全滿版） */
 header.site-header {
+  width: 100%;
   background-color: var(--bg-surface);
   border-bottom: 1px solid var(--border-light);
-  padding: 28px 24px 24px;
+  padding: 28px 0 0;
   position: relative;
 }
 header.site-header::before {
@@ -46,6 +47,7 @@ header.site-header::before {
 .header-container {
   max-width: 1140px;
   margin: 0 auto;
+  padding: 0 20px 18px;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;

@@ -54,7 +54,7 @@ export default function Navbar() {
   const handleGoogleLogin = async () => {
     await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: window.location.origin },
+      options: { redirectTo: window.location.href },
     });
   };
 
@@ -111,8 +111,24 @@ export default function Navbar() {
 
   return (
     <>
-      <header className="site-header" style={{ paddingBottom: 0 }}>
-        <div className="header-container" style={{ paddingBottom: 18 }}>
+      <header
+        className="site-header"
+        style={{
+          width: '100%',
+          paddingTop: 28,
+          paddingBottom: 0,
+          paddingLeft: 0,
+          paddingRight: 0,
+        }}
+      >
+        <div
+          className="header-container"
+          style={{
+            maxWidth: 1140,
+            margin: '0 auto',
+            padding: '0 20px 18px',
+          }}
+        >
           <div className="brand-title">
             <div className="brand-eyebrow">
               <span>2027 NCKU 20TH BIKE FEST</span>
@@ -152,9 +168,10 @@ export default function Navbar() {
           </div>
         </div>
 
-        {/* 全站 6 大分頁導覽列（對齊 Google Sites 選單） */}
+        {/* 全站 6 大分頁導覽列（左右 100% 滿版淡米色） */}
         <nav
           style={{
+            width: '100%',
             borderTop: '1px solid var(--border-light)',
             background: '#FAF8F4',
           }}
