@@ -142,24 +142,8 @@ export default function Navbar() {
 
   return (
     <>
-      <header
-        className="site-header"
-        style={{
-          width: '100%',
-          paddingTop: 28,
-          paddingBottom: 0,
-          paddingLeft: 0,
-          paddingRight: 0,
-        }}
-      >
-        <div
-          className="header-container"
-          style={{
-            maxWidth: 1140,
-            margin: '0 auto',
-            padding: '0 20px 18px',
-          }}
-        >
+      <header className="site-header" style={{ width: '100%' }}>
+        <div className="header-container">
           <div className="brand-title">
             <div className="brand-eyebrow">
               <span>2027 NCKU 20TH BIKE FEST</span>
@@ -207,6 +191,27 @@ export default function Navbar() {
             background: '#FAF8F4',
           }}
         >
+
+          <nav
+          style={{
+            width: '100%',
+            borderTop: '1px solid var(--border-light)',
+            background: '#FAF8F4',
+          }}
+        >
+          <div
+            className="no-scrollbar"
+            style={{
+              maxWidth: 1140,
+              margin: '0 auto',
+              padding: '0 16px',
+              display: 'flex',
+              gap: 4,
+              overflowX: 'auto',
+              scrollbarWidth: 'none',
+            }}
+          >
+
           <div
             style={{
               maxWidth: 1140,

@@ -440,10 +440,43 @@ header.site-header::before {
 }
 
 @media (max-width: 768px) {
+  /* 1. 頁首與登入按鈕列在手機上改為左對齊、比例更協調 */
+  header.site-header { padding-top: 20px; }
+  .header-container { padding: 0 16px 14px; gap: 14px; }
+  .brand-title h1 { font-size: 1.55rem; }
+  .brand-desc { font-size: 0.86rem; }
+  .header-right-group { align-items: flex-start; width: 100%; }
+  .auth-bar { width: 100%; gap: 8px; }
+
+  /* 2. 手機版容器與卡片網格改為單欄，避免 340px 撐破窄螢幕 */
+  .container, .filter-bar, .page-container { padding-left: 16px; padding-right: 16px; }
+  .filter-bar { margin-top: 18px; margin-bottom: 18px; }
+  .event-grid { grid-template-columns: 1fr; gap: 18px; }
+  .card-body { padding: 18px; }
+
+  /* 3. 彈窗與報名卡片在手機上釋放更多左右空間 */
+  .modal-overlay { padding: 14px 10px; }
+  .modal-header { padding: 14px 18px; }
+  .modal-content { padding: 20px 16px; }
+  .modal-serif-title { font-size: 1.38rem; }
+  .reg-box { padding: 16px 14px; }
+  .my-booking-card { flex-direction: column; align-items: stretch; padding: 16px; }
+  .my-booking-card .btn { width: 100%; justify-content: center; margin-top: 6px; }
+
+  /* 4. 活動簡介輪播、贊助廠商與籌備團隊雙欄自適應 */
   .carousel-slide img { height: auto; max-height: 280px; object-fit: contain; }
+  .bottom-cta { padding: 20px; }
   .logo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .sponsor-card { padding: 18px 12px 16px; min-width: 0; }
   .logo-box { height: 84px; margin-bottom: 10px; }
   .logo-box img { max-height: 76px; }
   .team-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+
+  /* 首頁輪播按鈕、交通說明框與團隊卡片手機版精修 */
+  .carousel-btn { width: 32px; height: 32px; font-size: 0.9rem; }
+  .carousel-btn.prev { left: 8px; }
+  .carousel-btn.next { right: 8px; }
+  .trans-panel { padding: 18px 16px; }
+  .member-card { padding: 18px 10px 16px; min-width: 0; }
+  .member-avatar { width: 76px; height: 76px; margin-bottom: 10px; }
 }

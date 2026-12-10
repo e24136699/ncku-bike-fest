@@ -155,6 +155,17 @@ export default function TeamPage() {
         }}
       >
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+          <div
+          className="no-scrollbar"
+          style={{
+            display: 'flex',
+            gap: 8,
+            overflowX: 'auto',
+            maxWidth: '100%',
+            paddingBottom: 4,
+            scrollbarWidth: 'none',
+          }}
+        >
           {tabs.map((dept) => {
             const isActive = dept === currentDept;
             return (
@@ -163,11 +174,11 @@ export default function TeamPage() {
                 type="button"
                 onClick={() => setCurrentDept(dept)}
                 className={`tab-btn ${isActive ? 'active' : ''}`}
-                style={
-                  isActive
-                    ? { boxShadow: '0 3px 10px rgba(30, 58, 95, 0.2)' }
-                    : undefined
-                }
+                style={{
+                  whiteSpace: 'nowrap',
+                  flexShrink: 0,
+                  ...(isActive ? { boxShadow: '0 3px 10px rgba(30, 58, 95, 0.2)' } : {}),
+                }}
               >
                 {dept}
               </button>

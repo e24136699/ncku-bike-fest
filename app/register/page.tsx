@@ -948,7 +948,7 @@ export default function RegisterPage() {
                             />
                           </div>
 
-                          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 12 }}>
                             <div className="form-group">
                               <label>3. 電子郵件 *</label>
                               <input
@@ -1115,7 +1115,7 @@ export default function RegisterPage() {
                 {editorError && <div className="inline-alert">{editorError}</div>}
 
                 {/* 第 1 排：活動名稱 & 活動類型 */}
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 14 }}>
                   <div className="form-group">
                     <label>活動名稱 *</label>
                     <input
@@ -1142,7 +1142,7 @@ export default function RegisterPage() {
                 </div>
 
                 {/* 第 2 排：報名開始 & 截止時間 */}
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 14 }}>
                   <div className="form-group">
                     <label>報名開始時間 (留空代表不限)</label>
                     <input
@@ -1196,7 +1196,7 @@ export default function RegisterPage() {
                 </div>
 
                 {/* 第 5 排：活動地點 & 活動標籤 */}
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 14 }}>
                   <div className="form-group">
                     <label>活動地點</label>
                     <input
@@ -1556,7 +1556,7 @@ export default function RegisterPage() {
                             />
                           </div>
 
-                          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+                          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 14 }}>
                             <div className="form-group" style={{ marginBottom: 0 }}>
                               <label>發信方式</label>
                               <select

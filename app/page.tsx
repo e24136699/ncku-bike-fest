@@ -104,6 +104,7 @@ export default function AboutPage() {
   const [paused, setPaused] = useState(false);
   const [transIdx, setTransIdx] = useState(0);
   const [showMapModal, setShowMapModal] = useState(false);
+  const [touchStartX, setTouchStartX] = useState<number | null>(null);
 
   const slides = INTRO_CONFIG.bannerSlides;
 
@@ -125,6 +126,14 @@ export default function AboutPage() {
           className="carousel-wrapper"
           onMouseEnter={() => setPaused(true)}
           onMouseLeave={() => setPaused(false)}
+          onTouchStart={(e) => setTouchStartX(e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            if (touchStartX === null) return;
+            const diff = touchStartX - e.changedTouches[0].clientX;
+            if (diff > 40) setSlideIdx((slideIdx + 1) % slides.length);
+            if (diff < -40) setSlideIdx((slideIdx - 1 + slides.length) % slides.length);
+            setTouchStartX(null);
+          }}
         >
           <div className="carousel-track" style={{ transform: `translateX(-${slideIdx * 100}%)` }}>
             {slides.map((s, idx) => (
