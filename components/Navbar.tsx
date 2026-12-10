@@ -191,14 +191,6 @@ export default function Navbar() {
             background: '#FAF8F4',
           }}
         >
-
-          <nav
-          style={{
-            width: '100%',
-            borderTop: '1px solid var(--border-light)',
-            background: '#FAF8F4',
-          }}
-        >
           <div
             className="no-scrollbar"
             style={{
@@ -209,17 +201,6 @@ export default function Navbar() {
               gap: 4,
               overflowX: 'auto',
               scrollbarWidth: 'none',
-            }}
-          >
-
-          <div
-            style={{
-              maxWidth: 1140,
-              margin: '0 auto',
-              padding: '0 20px',
-              display: 'flex',
-              gap: 8,
-              overflowX: 'auto',
             }}
           >
             {NAV_ITEMS.map((item) => {

@@ -154,8 +154,7 @@ export default function TeamPage() {
           marginBottom: 28,
         }}
       >
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-          <div
+        <div
           className="no-scrollbar"
           style={{
             display: 'flex',
