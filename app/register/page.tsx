@@ -168,7 +168,23 @@ export default function RegisterPage() {
       handleUserSession(session?.user ?? null);
     });
 
-    return () => subscription.unsubscribe();
+    // 監聽來自 Navbar 彈窗的取消報名事件，即時扣減該場次已報名人數
+    const handleExternalCancel = (e: Event) => {
+      const customEvent = e as CustomEvent<{ sessionId?: string }>;
+      const sessionId = customEvent.detail?.sessionId;
+      if (sessionId) {
+        setSessionCounts((prev) => ({
+          ...prev,
+          [sessionId]: Math.max(0, (prev[sessionId] || 1) - 1),
+        }));
+      }
+    };
+    window.addEventListener('registration-cancelled', handleExternalCancel);
+
+    return () => {
+      subscription.unsubscribe();
+      window.removeEventListener('registration-cancelled', handleExternalCancel);
+    };
   }, []);
 
   const handleUserSession = async (currentUser: any) => {

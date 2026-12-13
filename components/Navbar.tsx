@@ -36,6 +36,17 @@ export default function Navbar() {
   const [myRegistrations, setMyRegistrations] = useState<RegistrationItem[]>([]);
   const [loadingMyRegs, setLoadingMyRegs] = useState(false);
   const [confirmCancelId, setConfirmCancelId] = useState<string | null>(null);
+  const [cancelingId, setCancelingId] = useState<string | null>(null);
+
+  // 右下角 Toast 提示訊息
+  const [toastMsg, setToastMsg] = useState('');
+
+  const showToast = (msg: string) => {
+    setToastMsg(msg);
+    setTimeout(() => {
+      setToastMsg((prev) => (prev === msg ? '' : prev));
+    }, 3500);
+  };
 
   useEffect(() => {
     const initNavbarAuth = async () => {
@@ -113,31 +124,51 @@ export default function Navbar() {
       setConfirmCancelId(reg.reg_id);
       return;
     }
+
+    setCancelingId(reg.reg_id);
     const { error } = await supabase.from('registrations').delete().eq('reg_id', reg.reg_id);
-    if (!error) {
-      setConfirmCancelId(null);
-      setMyRegistrations((prev) => prev.filter((item) => item.reg_id !== reg.reg_id));
-      const { data: { session } } = await supabase.auth.getSession();
-      fetch('/api/send-mail', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${session?.access_token || ''}`,
-        },
-        body: JSON.stringify({
-          mailType: 'cancel',
-          location: '',
-          reg: {
-            regId: reg.reg_id,
-            eventTitle: reg.event_title,
-            sessionName: reg.session_name,
-            sessionTimeText: reg.session_time_text || '',
-            name: reg.name,
-            email: reg.email,
-          },
-        }),
-      }).catch(() => {});
+    setCancelingId(null);
+
+    if (error) {
+      showToast('取消失敗，請稍後再試');
+      return;
     }
+
+    setConfirmCancelId(null);
+    setMyRegistrations((prev) => prev.filter((item) => item.reg_id !== reg.reg_id));
+
+    // 右下角跳出取消完成對話框
+    showToast(`✓ 已取消「${reg.event_title}」的報名，名額已釋出`);
+
+    // 通知報名系統頁面同步釋出該場次的剩餘名額
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(
+        new CustomEvent('registration-cancelled', {
+          detail: { sessionId: reg.session_id },
+        })
+      );
+    }
+
+    const { data: { session } } = await supabase.auth.getSession();
+    fetch('/api/send-mail', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${session?.access_token || ''}`,
+      },
+      body: JSON.stringify({
+        mailType: 'cancel',
+        location: '',
+        reg: {
+          regId: reg.reg_id,
+          eventTitle: reg.event_title,
+          sessionName: reg.session_name,
+          sessionTimeText: reg.session_time_text || '',
+          name: reg.name,
+          email: reg.email,
+        },
+      }),
+    }).catch(() => {});
   };
 
   return (
@@ -254,14 +285,34 @@ export default function Navbar() {
                       <p style={{ fontSize: '0.88rem' }}><strong>場次：</strong>{r.session_name} {r.session_time_text && `(${r.session_time_text})`}</p>
                       <p style={{ fontSize: '0.86rem', color: 'var(--text-secondary)' }}><strong>參加者：</strong>{r.name}（{r.phone}）</p>
                     </div>
-                    <button className="btn btn-accent btn-sm" onClick={() => handleCancelRegistration(r)}>
-                      {confirmCancelId === r.reg_id ? '再點一次確認取消' : '取消報名'}
+                    <button
+                      className="btn btn-accent btn-sm"
+                      disabled={cancelingId === r.reg_id}
+                      onClick={() => handleCancelRegistration(r)}
+                    >
+                      {cancelingId === r.reg_id
+                        ? '取消處理中...'
+                        : confirmCancelId === r.reg_id
+                        ? '再點一次確認取消'
+                        : '取消報名'}
                     </button>
                   </div>
                 ))
               )}
             </div>
           </div>
+        </div>
+      )}
+
+      {/* 右下角取消完成提示框 */}
+      {toastMsg && (
+        <div
+          className="toast"
+          style={{
+            borderLeft: '4px solid var(--terracotta-accent)',
+          }}
+        >
+          {toastMsg}
         </div>
       )}
     </>
